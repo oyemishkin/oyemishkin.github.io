@@ -1,0 +1,106 @@
+media:
+  input: uploads
+  output: uploads
+
+content:
+  - name: site
+    label: Homepage and links
+    type: file
+    path: data/site.json
+    fields:
+      - name: displayName
+        label: Name
+        type: string
+        required: true
+      - name: bio
+        label: Intro paragraph
+        type: text
+      - name: bioHighlight
+        label: Red text fragment in intro
+        type: string
+      - name: about
+        label: About paragraph
+        type: text
+      - name: aboutHighlight
+        label: Red text fragment in about
+        type: string
+      - name: photoCaption
+        label: Image caption
+        type: string
+      - name: photo
+        label: Profile image
+        type: image
+      - name: photoAlt
+        label: Image description
+        type: text
+      - name: notesHeading
+        label: Ideas section heading
+        type: string
+      - name: notes
+        label: Ideas
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: '{fields.title}'
+        fields:
+          - name: title
+            type: string
+            required: true
+          - name: highlight
+            label: Red text fragment
+            type: string
+          - name: details
+            type: text
+            list: true
+      - name: email
+        type: string
+      - name: linkedin
+        type: string
+      - name: github
+        type: string
+
+  - name: books
+    label: Book recommendations
+    type: file
+    path: data/books.json
+    list: true
+    fields:
+      - name: title
+        type: string
+        required: true
+      - name: author
+        type: string
+      - name: summary
+        type: text
+      - name: highlight
+        label: Red text fragment in description
+        type: string
+
+  - name: posts
+    label: Posts
+    type: file
+    path: data/posts.json
+    list: true
+    fields:
+      - name: title
+        type: string
+        required: true
+      - name: date
+        type: date
+      - name: summary
+        type: text
+      - name: highlight
+        label: Red text fragment in post
+        type: string
+      - name: body
+        label: Post text
+        type: text
+      - name: published
+        label: Show on the posts page
+        type: boolean
+        default: true
+
+settings:
+  content:
+    merge: true
