@@ -1,5 +1,6 @@
 (() => {
-  const dataDirectory = new URL("data/", document.currentScript.src);
+  const scriptUrl = document.currentScript.src;
+  const dataDirectory = new URL("data/", scriptUrl);
   const dataUrl = (file) => new URL(file, dataDirectory);
 
   async function loadJson(file) {
@@ -60,37 +61,151 @@
     list.replaceChildren(fragment);
   }
 
+  function slugify(value) {
+    return String(value).normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase()
+      .replace(/['’]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+  }
+
+  function bookTags(book) {
+    const raw = Array.isArray(book.tags) ? book.tags : typeof book.tags === "string" ? book.tags.split(",") : [];
+    return raw.map((tag) => String(tag).trim()).filter(Boolean);
+  }
+
+  function bookRating(value) {
+    const number = typeof value === "number" ? value : parseFloat(value);
+    if (!Number.isFinite(number) || number < 1) return 0;
+    return Math.min(5, Math.round(number));
+  }
+
+  // Cover = the book's "cover" field if set, otherwise covers/<title-slug>.jpg.
+  function coverUrl(book) {
+    const path = typeof book.cover === "string" && book.cover.trim() ? book.cover.trim() : `covers/${slugify(book.title)}.jpg`;
+    return new URL(path, scriptUrl).href;
+  }
+
+  function buildCover(book, number) {
+    const cover = document.createElement("div");
+    cover.className = "book-cover";
+    const tile = document.createElement("div");
+    tile.className = "cover-tile";
+    tile.setAttribute("aria-hidden", "true");
+    const label = document.createElement("span");
+    label.className = "cover-tile-label";
+    label.textContent = `NO COVER / ${number}`;
+    const text = document.createElement("div");
+    const tileTitle = document.createElement("strong");
+    tileTitle.textContent = book.title;
+    text.append(tileTitle);
+    if (book.author) {
+      const tileAuthor = document.createElement("em");
+      tileAuthor.textContent = book.author;
+      text.append(tileAuthor);
+    }
+    tile.append(label, text);
+    cover.append(tile);
+    const image = new Image();
+    image.alt = "";
+    image.decoding = "async";
+    image.loading = "lazy";
+    image.addEventListener("load", () => cover.classList.add("has-image"));
+    image.addEventListener("error", () => image.remove());
+    image.src = coverUrl(book);
+    cover.append(image);
+    return cover;
+  }
+
   function renderBooks(books) {
     const list = document.querySelector("[data-books]");
     if (!list || !Array.isArray(books)) return;
     const fragment = document.createDocumentFragment();
-    books.forEach((book, index) => {
+    const cards = [];
+    books.forEach((book) => {
       if (!book || typeof book.title !== "string") return;
+      const number = String(cards.length + 1).padStart(2, "0");
+      const tags = bookTags(book);
+      const rating = bookRating(book.rating);
       const entry = document.createElement("article");
-      entry.className = "book-entry";
+      entry.className = "book-card";
+      const meta = document.createElement("div");
+      meta.className = "book-meta";
       const label = document.createElement("p");
       label.className = "book-index";
-      label.textContent = `${String(index + 1).padStart(2, "0")} / READING`;
-      const copy = document.createElement("div");
+      label.textContent = `${number} / ${tags.length ? tags.join(", ").toUpperCase() : "READING"}`;
+      meta.append(label);
+      if (rating) {
+        const stars = document.createElement("p");
+        stars.className = "book-rating";
+        stars.setAttribute("role", "img");
+        stars.setAttribute("aria-label", `${rating} out of 5`);
+        const on = document.createElement("span");
+        on.textContent = "★".repeat(rating);
+        const off = document.createElement("span");
+        off.className = "off";
+        off.textContent = "☆".repeat(5 - rating);
+        stars.append(on, off);
+        meta.append(stars);
+      }
       const title = document.createElement("h2");
-      appendHighlightedText(title, book.title, book.highlight);
-      copy.append(title);
+      title.textContent = book.title;
+      entry.append(buildCover(book, number), meta, title);
       if (book.author) {
         const author = document.createElement("p");
         author.className = "book-author";
         author.textContent = book.author;
-        copy.append(author);
+        entry.append(author);
       }
       if (book.summary) {
         const summary = document.createElement("p");
         summary.className = "book-description";
         appendHighlightedText(summary, book.summary, book.highlight);
-        copy.append(summary);
+        entry.append(summary);
       }
-      entry.append(label, copy);
+      cards.push({ entry, tags, keys: tags.map((tag) => tag.toLowerCase()) });
       fragment.append(entry);
     });
+    if (!cards.length) return;
     list.replaceChildren(fragment);
+    setupBookFilters(cards);
+  }
+
+  function setupBookFilters(cards) {
+    const tools = document.querySelector("[data-book-tools]");
+    const filters = document.querySelector("[data-book-filters]");
+    const status = document.querySelector("[data-book-status]");
+    if (!tools || !filters) return;
+    const labels = new Map();
+    cards.forEach(({ tags }) => tags.forEach((tag) => {
+      if (!labels.has(tag.toLowerCase())) labels.set(tag.toLowerCase(), tag);
+    }));
+    if (labels.size < 2) return;
+    const buttons = [];
+    function apply(key) {
+      let shown = 0;
+      cards.forEach(({ entry, keys }) => {
+        const match = key === "" || keys.includes(key);
+        entry.hidden = !match;
+        if (match) shown += 1;
+      });
+      buttons.forEach(({ button, value }) => button.setAttribute("aria-pressed", String(value === key)));
+      if (status) status.textContent = key === "" ? "" : `SHOWING ${shown} / ${cards.length}`;
+    }
+    const options = [["", "All", cards.length]].concat(
+      Array.from(labels, ([key, name]) => [key, name, cards.filter(({ keys }) => keys.includes(key)).length]),
+    );
+    options.forEach(([value, name, total]) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "book-filter";
+      button.append(document.createTextNode(name));
+      const badge = document.createElement("span");
+      badge.textContent = String(total);
+      button.append(badge);
+      button.addEventListener("click", () => apply(value));
+      buttons.push({ button, value });
+      filters.append(button);
+    });
+    tools.hidden = false;
+    apply("");
   }
 
   function renderPosts(posts) {
@@ -155,7 +270,7 @@
     } catch (_) {
       // Static fallback text remains available when viewing the files directly.
     }
-    if (path.endsWith("/books.html")) {
+    if (document.querySelector("[data-books]")) {
       try { renderBooks(await loadJson("books.json")); } catch (_) { /* Keep the built-in preview content. */ }
       return;
     }

@@ -71,8 +71,22 @@ content:
         required: true
       - name: author
         type: string
+      - name: rating
+        label: Stars (1-5, leave empty if unrated)
+        type: number
+      - name: tags
+        label: Tags (used for the filter)
+        type: string
+        list: true
       - name: summary
+        label: One-line take
         type: text
+      - name: isbn
+        label: ISBN (optional, picks the edition for the automatic cover)
+        type: string
+      - name: cover
+        label: Cover image (optional, overrides the automatic cover)
+        type: image
       - name: highlight
         label: Red text fragment in description
         type: string

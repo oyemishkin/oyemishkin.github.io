@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="A starter shelf of books on materials, semiconductors, invention, and progress.">
+  <meta name="description" content="Books I've read, with star ratings and a one-line take on each.">
   <title>Books —Nana</title>
   <link rel="stylesheet" href="style.css">
 </head>
@@ -14,62 +14,54 @@
       <h1 data-text="Bookshelf.">Bookshelf.</h1>
       <p class="books-lede">Spanning various interests and predilections.</p>
       <p class="books-disclaimer">NOT A COMPLETE LOG</p>
+      <div class="book-tools" data-book-tools hidden>
+        <div class="book-filters" role="group" aria-label="Filter books by tag" data-book-filters></div>
+        <p class="book-status" data-book-status aria-live="polite"></p>
+      </div>
     </header>
 
-    <section class="book-list" data-books aria-label="Book recommendations">
-      <article class="book-entry">
-        <p class="book-index">01 / HISTORY</p>
-        <div>
-          <h2>Passages from Antiquity to Feudalism</h2>
-          <p class="book-author">Perry Anderson</p>
-          <p class="book-description">Tracing and explaining the transition from classic<span class="content-accent">al</span> slave based societies to feudalism.
-        </div>
+    <section class="book-grid" data-books aria-label="Books">
+      <article class="book-card">
+        <div class="book-cover"><div class="cover-tile" aria-hidden="true"><span class="cover-tile-label">NO COVER / 01</span><div><strong>Passages from Antiquity to Feudalism</strong><em>Perry Anderson</em></div></div></div>
+        <div class="book-meta"><p class="book-index">01 / HISTORY</p></div>
+        <h2>Passages from Antiquity to Feudalism</h2>
+        <p class="book-author">Perry Anderson</p>
+        <p class="book-description">Tracing and explaining the transition from classic<span class="content-accent">al</span> slave based societies to feudalism.</p>
       </article>
-
-      <article class="book-entry">
-        <p class="book-index">02 / HISTORY</p>
-        <div>
-          <h2>Iron Kingdom - the Rise and Downfall of Prussia 1600 - 1947</h2>
-          <p class="book-author">Christopher Clark</p>
-          <p class="book-description">History of Pru<span class="content-accent">ssia.</span></p>
-        </div>
+      <article class="book-card">
+        <div class="book-cover"><div class="cover-tile" aria-hidden="true"><span class="cover-tile-label">NO COVER / 02</span><div><strong>Iron Kingdom - the Rise and Downfall of Prussia 1600 - 1947</strong><em>Christopher Clark</em></div></div></div>
+        <div class="book-meta"><p class="book-index">02 / HISTORY</p></div>
+        <h2>Iron Kingdom - the Rise and Downfall of Prussia 1600 - 1947</h2>
+        <p class="book-author">Christopher Clark</p>
+        <p class="book-description">History of Pru<span class="content-accent">ssia.</span></p>
       </article>
-
-      <article class="book-entry">
-        <p class="book-index">03 / HISTORY</p>
-        <div>
-          <h2>Frederick II</h2>
-          <p class="book-author">David Abulafia</p>
-          <p class="book-description">Counterweight to Ernst Kantorowicz's acc<span class="content-accent">ount</span> of Frederick.</p>
-        </div>
+      <article class="book-card">
+        <div class="book-cover"><div class="cover-tile" aria-hidden="true"><span class="cover-tile-label">NO COVER / 03</span><div><strong>Frederick II</strong><em>David Abulafia</em></div></div></div>
+        <div class="book-meta"><p class="book-index">03 / HISTORY</p></div>
+        <h2>Frederick II</h2>
+        <p class="book-author">David Abulafia</p>
+        <p class="book-description">Counterweight to Ernst Kantorowicz&#x27;s a<span class="content-accent">ccou</span>nt of Frederick.</p>
       </article>
-
-      <article class="book-entry">
-        <p class="book-index">04 / FICTION</p>
-        <div>
-          <h2>Faust</h2>
-          <p class="book-author">Goethe</p>
-          <p class="book-description">what good is it for a man to gain the whole world yet lose his <span class="content-accent">so</span>ul.</p>
-        </div>
-      </article> 
-
-      <article class="book-entry">
-        <p class="book-index">05 / FICTION</p>
-        <div>
-          <h2>The Age of Innocence</h2>
-          <p class="book-author">Edith Wharton</p>
-          <p class="book-description"> A portrait of 19th Century <span class="content-accent">New</span> York</p>
-        </div>
+      <article class="book-card">
+        <div class="book-cover"><div class="cover-tile" aria-hidden="true"><span class="cover-tile-label">NO COVER / 04</span><div><strong>Faust</strong><em>Goethe</em></div></div></div>
+        <div class="book-meta"><p class="book-index">04 / FICTION</p></div>
+        <h2>Faust</h2>
+        <p class="book-author">Goethe</p>
+        <p class="book-description">what good is it for a man to gain the whole world yet lose his <span class="content-accent">so</span>ul.</p>
+      </article>
+      <article class="book-card">
+        <div class="book-cover"><div class="cover-tile" aria-hidden="true"><span class="cover-tile-label">NO COVER / 05</span><div><strong>The Age of Innocence</strong><em>Edith Wharton</em></div></div></div>
+        <div class="book-meta"><p class="book-index">05 / FICTION</p></div>
+        <h2>The Age of Innocence</h2>
+        <p class="book-author">Edith Wharton</p>
+        <p class="book-description">A portrait of 19th Century <span class="content-accent">New</span> York</p>
       </article>
     </section>
 
     <footer>
       <p>Elsewhere:</p>
       <ul class="elsewhere">
-       <ul class="elsewhere">
         <li><a href="mailto:oyemishkin@gmail.com" data-site-link="email">Email</a></li>
-        
-      </ul>
       </ul>
       <p class="end"><a href="#top">Back to top ↑</a></p>
     </footer>
